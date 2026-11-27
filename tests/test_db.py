@@ -292,5 +292,7 @@ def test_load_alt_names_empty_for_person_with_only_primary(fake_db):
 
 
 def test_sex_encoding_constants():
-    assert SEX_MALE == 1
-    assert SEX_FEMALE == 2
+    # RM stores 0 = male, 1 = female, 2 = unknown — not the
+    # 0/1/2 = unknown/male/female order this doc used to claim.
+    assert SEX_MALE == 0
+    assert SEX_FEMALE == 1

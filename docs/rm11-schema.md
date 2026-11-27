@@ -64,7 +64,7 @@ read.
 |---|---|---|
 | `PersonID` | INTEGER | PK |
 | `UniqueID` | TEXT | RM's RM-UUID — survives import/export, distinct from `PersonID` |
-| `Sex` | INTEGER | RM convention: **0 = unknown, 1 = male, 2 = female** |
+| `Sex` | INTEGER | RM convention: **0 = male, 1 = female, 2 = unknown** |
 | `ParentID`, `SpouseID` | INTEGER | denormalised pointers; do not rely on them, walk the family tables instead |
 | `Color`, `Color1`…`Color9` | INTEGER | UI tint slots |
 | `Relate1`, `Relate2` | INTEGER | relation-to-root flags |
@@ -77,8 +77,28 @@ read.
 | `UTCModDate` | FLOAT | |
 
 Observed distribution in `SampleTree.rmtree`: `Sex=0` 206,
-`Sex=1` 212, `Sex=2` 11 (the female-skew on a 429-person sample
-is from imported spouses who never had descendants added).
+`Sex=1` 212, `Sex=2` 11 — that is 206 male, 212 female, 11 unknown,
+which is what a family tree should look like.
+
+> **Corrected 2026-11-27.** This row previously read "0 = unknown,
+> 1 = male, 2 = female", and the distribution was then explained away
+> as a female skew. The order is wrong: RM stores **0 = male,
+> 1 = female, 2 = unknown**. Evidence:
+>
+> 1. RM's own community query idiom joins `Sex = 0` to
+>    `FamilyTable.FatherID` (the husband) and `Sex = 1` to
+>    `MotherID` — a man is the father, a woman the mother.
+> 2. The 206 / 212 / 11 distribution only reads sensibly as
+>    206 male, 212 female, 11 unknown. The old order would make
+>    206 of 429 people sex-unknown and leave 11 women in the whole
+>    tree.
+> 3. `rm2gramps`, reading the old order, imported every woman as a
+>    man and every man as sex-unknown — exactly what the old order
+>    predicts.
+>
+> The `FamilyTable` gives an independent cross-check that needs no
+> external source: the person in `FatherID` is the husband, so their
+> `Sex` must be the male code.
 
 ### `NameTable`
 

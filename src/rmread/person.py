@@ -48,7 +48,7 @@ class Person:
 
     person_id: int
     unique_id: str
-    sex: int                # 0 = unknown, 1 = male, 2 = female (RM convention)
+    sex: int                # 0 = male, 1 = female, 2 = unknown (RM convention)
     living: bool
     is_private: bool
     primary_name: Name
@@ -63,9 +63,26 @@ class Person:
         return " ".join(p for p in parts if p)
 
 
-SEX_UNKNOWN = 0
-SEX_MALE = 1
-SEX_FEMALE = 2
+# RM PersonTable.Sex values.
+#
+# RM stores 0 = male, 1 = female, 2 = unknown. This doc claimed
+# 0 = unknown, 1 = male, 2 = female until 2026-11-27; it was wrong.
+#
+# Evidence:
+#
+#   1. RM's own community query idiom joins ``Sex = 0`` to
+#      ``FamilyTable.FatherID`` (the husband) and ``Sex = 1`` to
+#      ``MotherID`` — a man is the father, a woman the mother.
+#   2. The observed sex distribution in a 429-person tree is
+#      206 / 212 / 11, which reads as 206 male, 212 female,
+#      11 unknown. Read the other way it would be 206 unknown,
+#      212 male and 11 female — implausible for a family tree.
+#   3. rm2gramps, reading this map, imported every woman as a man
+#      and every man as unknown — exactly what the wrong order
+#      predicts.
+SEX_MALE = 0
+SEX_FEMALE = 1
+SEX_UNKNOWN = 2
 
 
 _SURNAME_SEARCH_SQL = """
